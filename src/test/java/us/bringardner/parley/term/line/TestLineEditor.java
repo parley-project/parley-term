@@ -207,4 +207,14 @@ public class TestLineEditor {
 		e.setViMode(true);
 		return e.readLine("$ ");
 	}
+
+	/** a prompt's window title (ESC ] 0 ; text BEL) and colors take no columns */
+	@Test
+	public void testWidthSkipsOperatingSystemCommands() {
+		assertEquals(2, LineEditor.width("$ "));
+		assertEquals(2, LineEditor.width("\033]0;tony@iMac: /Volumes/Data\007$ "));
+		assertEquals(2, LineEditor.width("\033]0;title\033\\$ "));
+		// the whole prompt of the PS1 that showed it: title, colors and \[ \] markers
+		assertEquals(10, LineEditor.width("\001\033]0;t\007\002\001\033[01;32m\002tony@iMac\001\033[00m\002$"));
+	}
 }

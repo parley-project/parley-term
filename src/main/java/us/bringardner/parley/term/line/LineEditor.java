@@ -1712,6 +1712,23 @@ public class LineEditor {
 			if( c == 27 ) {
 				// ESC [ ... letter
 				i++;
+				if( i < text.length() && text.charAt(i) == ']' ) {
+					// ESC ] ... BEL (or ESC \): an operating system command, as a prompt's window title
+					while( i+1 < text.length() ) {
+						char t = text.charAt(++i);
+						if( t == 7 ) {
+							break;
+						}
+						if( t == 27 ) {
+							// the string terminator, ESC \
+							if( i+1 < text.length() && text.charAt(i+1) == '\\' ) {
+								i++;
+							}
+							break;
+						}
+					}
+					continue;
+				}
 				if( i < text.length() && text.charAt(i) == '[' ) {
 					while( i+1 < text.length() && !(text.charAt(i+1) >= 0x40 && text.charAt(i+1) <= 0x7e)) {
 						i++;
